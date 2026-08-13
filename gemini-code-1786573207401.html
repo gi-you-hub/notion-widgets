@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World Clock - Japan & Taipei</title>
+  <style>
+    :root {
+      --bg-color: #191919;
+      --card-bg: #252525;
+      --text-main: #ffffff;
+      --text-sub: #a0a0a0;
+      --border-color: #333333;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .clock-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px 16px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .clock-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .clock-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flag-header {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .card-jp .flag-header { color: #ff6b6b; }
+    .card-tw .flag-header { color: #00d2ff; }
+
+    .time-display {
+      font-size: 1.7rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .seconds {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .date-display {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    .time-diff {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      border-top: 1px dashed var(--border-color);
+      padding-top: 10px;
+    }
+
+    .time-diff span {
+      color: #00d2ff;
+      font-weight: 600;
+    }
+
+    @media (max-width: 380px) {
+      .time-display { font-size: 1.35rem; }
+      .seconds { font-size: 0.85rem; }
+      .clock-card { padding: 12px 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="clock-container">
+    <div class="clock-grid">
+      <!-- Japan Clock -->
+      <div class="clock-card card-jp">
+        <div class="flag-header">🇯🇵 TOKYO</div>
+        <div class="time-display">
+          <span id="jp-time">00:00</span><span class="seconds" id="jp-sec">:00</span>
+        </div>
+        <div class="date-display" id="jp-date">----/--/-- (--)</div>
+      </div>
+
+      <!-- Taipei Clock -->
+      <div class="clock-card card-tw">
+        <div class="flag-header">🇹🇼 TAIPEI</div>
+        <div class="time-display">
+          <span id="tw-time">00:00</span><span class="seconds" id="tw-sec">:00</span>
+        </div>
+        <div class="date-display" id="tw-date">----/--/-- (--)</div>
+      </div>
+    </div>
+
+    <div class="time-diff">
+      時差：台北は日本より <span>1時間遅い</span> です
+    </div>
+  </div>
+
+  <script>
+    const daysJP = ['日', '月', '火', '水', '木', '金', '土'];
+
+    function updateClocks() {
+      const now = new Date();
+
+      // Japan Time (UTC+9)
+      const jpOptions = { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+      const jpFormatter = new Intl.DateTimeFormat('ja-JP', jpOptions);
+      const jpParts = Object.fromEntries(jpFormatter.formatToParts(now).map(p => [p.type, p.value]));
+      const jpDateObj = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
+
+      document.getElementById('jp-time').innerText = `${jpParts.hour}:${jpParts.minute}`;
+      document.getElementById('jp-sec').innerText = `:${jpParts.second}`;
+      document.getElementById('jp-date').innerText = `${jpParts.year}/${jpParts.month}/${jpParts.day} (${daysJP[jpDateObj.getDay()]})`;
+
+      // Taipei Time (UTC+8)
+      const twOptions = { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+      const twFormatter = new Intl.DateTimeFormat('ja-JP', twOptions);
+      const twParts = Object.fromEntries(twFormatter.formatToParts(now).map(p => [p.type, p.value]));
+      const twDateObj = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+
+      document.getElementById('tw-time').innerText = `${twParts.hour}:${twParts.minute}`;
+      document.getElementById('tw-sec').innerText = `:${twParts.second}`;
+      document.getElementById('tw-date').innerText = `${twParts.year}/${twParts.month}/${twParts.day} (${daysJP[twDateObj.getDay()]})`;
+    }
+
+    updateClocks();
+    setInterval(updateClocks, 1000);
+  </script>
+</body>
+</html>
